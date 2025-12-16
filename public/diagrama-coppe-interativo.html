@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Centro de Soluções de Baixo Carbono - COPPE/UFRJ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --coppe-primary: #8B1538;
+            --coppe-secondary: #1565C0;
+            --coppe-green: #2E7D32;
+            --coppe-cyan: #0097A7;
+            --coppe-yellow: #F9A825;
+            --coppe-purple: #6A1B9A;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, hsl(340 40% 12%) 0%, hsl(340 50% 8%) 50%, hsl(340 40% 15%) 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            opacity: 0.9;
+            transition: opacity 0.3s ease;
+        }
+
+        .logo:hover {
+            opacity: 1;
+        }
+
+        .logo img {
+            height: 50px;
+            width: auto;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            z-index: 100;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .canvas {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        svg.connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .node {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: grab;
+            user-select: none;
+            z-index: 10;
+            transition: box-shadow 0.3s ease, transform 0.1s ease;
+            will-change: transform;
+            touch-action: none;
+        }
+
+        .node:active {
+            cursor: grabbing;
+        }
+
+        .node.dragging {
+            z-index: 100;
+            box-shadow: 0 0 30px rgba(139, 21, 56, 0.5), 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Level 0 - Central Node (Hero) */
+        .node.level-0 {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, var(--coppe-primary) 0%, #5d0f25 100%);
+            box-shadow: 0 0 60px rgba(139, 21, 56, 0.6), 0 15px 40px rgba(0, 0, 0, 0.4);
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            animation: pulse-hero 4s ease-in-out infinite;
+        }
+
+        /* Level 1 - Main Categories */
+        .node.level-1 {
+            width: 130px;
+            height: 130px;
+            font-size: 11px;
+            font-weight: 700;
+            color: white;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .node.level-1.color-coppe {
+            background: linear-gradient(135deg, var(--coppe-primary) 0%, #5d0f25 100%);
+            box-shadow: 0 0 40px rgba(139, 21, 56, 0.4), 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .node.level-1.color-blue {
+            background: linear-gradient(135deg, var(--coppe-secondary) 0%, #0d47a1 100%);
+            box-shadow: 0 0 40px rgba(21, 101, 192, 0.4), 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .node.level-1.color-green {
+            background: linear-gradient(135deg, var(--coppe-green) 0%, #1b5e20 100%);
+            box-shadow: 0 0 40px rgba(46, 125, 50, 0.4), 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .node.level-1.color-yellow {
+            background: linear-gradient(135deg, var(--coppe-yellow) 0%, #f57f17 100%);
+            box-shadow: 0 0 40px rgba(249, 168, 37, 0.4), 0 10px 30px rgba(0, 0, 0, 0.3);
+            color: #1a1a1a;
+        }
+
+        .node.level-1.color-purple {
+            background: linear-gradient(135deg, var(--coppe-purple) 0%, #4a148c 100%);
+            box-shadow: 0 0 40px rgba(106, 27, 154, 0.4), 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Level 2 - Sub Categories */
+        .node.level-2 {
+            width: 95px;
+            height: 95px;
+            font-size: 9px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .node.level-2.color-coppe {
+            background: linear-gradient(135deg, var(--coppe-primary) 0%, #5d0f25 100%);
+            box-shadow: 0 0 25px rgba(139, 21, 56, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .node.level-2.color-blue {
+            background: linear-gradient(135deg, var(--coppe-secondary) 0%, #0d47a1 100%);
+            box-shadow: 0 0 25px rgba(21, 101, 192, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .node.level-2.color-green {
+            background: linear-gradient(135deg, var(--coppe-green) 0%, #1b5e20 100%);
+            box-shadow: 0 0 25px rgba(46, 125, 50, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .node.level-2.color-cyan {
+            background: linear-gradient(135deg, var(--coppe-cyan) 0%, #00695c 100%);
+            box-shadow: 0 0 25px rgba(0, 151, 167, 0.3), 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Level 3 - Details */
+        .node.level-3 {
+            width: 70px;
+            height: 70px;
+            font-size: 8px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .node.level-3.color-green {
+            background: linear-gradient(135deg, var(--coppe-green) 0%, #1b5e20 100%);
+            box-shadow: 0 0 20px rgba(46, 125, 50, 0.3), 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .node.level-3.color-cyan {
+            background: linear-gradient(135deg, var(--coppe-cyan) 0%, #00695c 100%);
+            box-shadow: 0 0 20px rgba(0, 151, 167, 0.3), 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .node-content {
+            padding: 8px;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        .node:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes pulse-hero {
+            0%, 100% {
+                box-shadow: 0 0 60px rgba(139, 21, 56, 0.6), 0 15px 40px rgba(0, 0, 0, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 80px rgba(139, 21, 56, 0.8), 0 15px 40px rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .node.level-0 {
+                width: 140px;
+                height: 140px;
+                font-size: 10px;
+            }
+            .node.level-1 {
+                width: 90px;
+                height: 90px;
+                font-size: 8px;
+            }
+            .node.level-2 {
+                width: 65px;
+                height: 65px;
+                font-size: 7px;
+            }
+            .node.level-3 {
+                width: 50px;
+                height: 50px;
+                font-size: 6px;
+            }
+            .logo img {
+                height: 35px;
+            }
+            .instructions {
+                font-size: 12px;
+                padding: 10px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .node.level-0 {
+                width: 110px;
+                height: 110px;
+                font-size: 8px;
+            }
+            .node.level-1 {
+                width: 70px;
+                height: 70px;
+                font-size: 7px;
+            }
+            .node.level-2 {
+                width: 50px;
+                height: 50px;
+                font-size: 6px;
+            }
+            .node.level-3 {
+                width: 40px;
+                height: 40px;
+                font-size: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="data:image/png;base64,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" alt="Logo COPPE/UFRJ">
+        </div>
+
+        <div class="instructions">
+            Arraste os nós para reorganizar • Clique para explorar
+        </div>
+
+        <div class="canvas" id="canvas">
+            <svg class="connections" id="connections"></svg>
+        </div>
+    </div>
+
+    <script>
+        const nodesData = [
+            // Level 0 - Central
+            { id: 'central', label: 'Centro de Soluções\nde Baixo Carbono\nda COPPE', level: 0, color: 'coppe', x: 50, y: 50, parent: null },
+            
+            // Level 1 - Main Categories
+            { id: 'eor', label: 'EOR', level: 1, color: 'blue', x: 12, y: 25, parent: 'central' },
+            { id: 'ccus', label: 'CCUS', level: 1, color: 'green', x: 25, y: 12, parent: 'central' },
+            { id: 'renewable', label: 'Energias\nRenováveis', level: 1, color: 'green', x: 50, y: 8, parent: 'central' },
+            { id: 'materials', label: 'Materiais\nAvançados', level: 1, color: 'blue', x: 75, y: 12, parent: 'central' },
+            { id: 'credits', label: 'Créditos de\nCompensação\nde Carbono', level: 1, color: 'blue', x: 88, y: 25, parent: 'central' },
+            { id: 'electrification', label: 'Eletrificação', level: 1, color: 'blue', x: 90, y: 50, parent: 'central' },
+            { id: 'bess', label: 'BESS', level: 1, color: 'yellow', x: 50, y: 88, parent: 'central' },
+            { id: 'digital', label: 'Transformação\nDigital', level: 1, color: 'purple', x: 15, y: 80, parent: 'central' },
+            { id: 'planning', label: 'Planejamento\nAmbiental e\nEnergético', level: 1, color: 'coppe', x: 85, y: 80, parent: 'central' },
+            
+            // Level 2 - EOR Children
+            { id: 'wag', label: 'WAG', level: 2, color: 'cyan', x: 6, y: 38, parent: 'eor' },
+            { id: 'simulation', label: 'Simulação e\nMonitoramento\ncom Sísmica 4D', level: 2, color: 'coppe', x: 6, y: 55, parent: 'eor' },
+            
+            // Level 2 - CCUS Children
+            { id: 'ccs', label: 'CCS', level: 2, color: 'green', x: 12, y: 28, parent: 'ccus' },
+            { id: 'ccus-ops', label: 'Operações\nde Captura', level: 2, color: 'green', x: 24, y: 28, parent: 'ccus' },
+            { id: 'ccus-products', label: 'CCUS\nProdutos', level: 2, color: 'green', x: 36, y: 24, parent: 'ccus' },
+            
+            // Level 2 - Renewable Children
+            { id: 'hydrogen', label: 'Hidrogênio', level: 2, color: 'green', x: 38, y: 22, parent: 'renewable' },
+            { id: 'bioenergy', label: 'Bioenergia', level: 2, color: 'green', x: 50, y: 22, parent: 'renewable' },
+            { id: 'metocean', label: 'Metoceano', level: 2, color: 'green', x: 62, y: 22, parent: 'renewable' },
+            
+            // Level 2 - Materials Children
+            { id: 'mof', label: 'MOF', level: 2, color: 'blue', x: 70, y: 4, parent: 'materials' },
+            { id: 'solar-cells', label: 'Células\nSolares', level: 2, color: 'blue', x: 82, y: 4, parent: 'materials' },
+            { id: 'graphene', label: 'Grafeno em\nBaterias', level: 2, color: 'blue', x: 70, y: 24, parent: 'materials' },
+            { id: 'nanocells', label: 'Nanocélulas', level: 2, color: 'blue', x: 82, y: 24, parent: 'materials' },
+            
+            // Level 2 - Credits Children
+            { id: 'co2-quant', label: 'Quantificação\nde CO2', level: 2, color: 'blue', x: 78, y: 35, parent: 'credits' },
+            { id: 'market-analysis', label: 'Análise de\nMercado', level: 2, color: 'blue', x: 92, y: 35, parent: 'credits' },
+            { id: 'nature-preservation', label: 'Preservação\nda Natureza', level: 2, color: 'blue', x: 95, y: 18, parent: 'credits' },
+            { id: 'reforestation', label: 'Reflorestamento', level: 2, color: 'blue', x: 95, y: 32, parent: 'credits' },
+            
+            // Level 2 - Electrification Children
+            { id: 'nuclear', label: 'Reatores\nNucleares', level: 2, color: 'blue', x: 95, y: 42, parent: 'electrification' },
+            { id: 'underwater', label: 'Instalações\nSubaquáticas', level: 2, color: 'blue', x: 95, y: 54, parent: 'electrification' },
+            { id: 'fpso-new', label: 'FPSO Novas\nEnergias', level: 2, color: 'blue', x: 95, y: 66, parent: 'electrification' },
+            { id: 'h2-solar', label: 'H2 Solar/\nVerde', level: 2, color: 'green', x: 92, y: 76, parent: 'electrification' },
+            { id: 'decommission', label: 'Descomissio-\nnamento', level: 2, color: 'blue', x: 82, y: 70, parent: 'electrification' },
+            
+            // Level 2 - Planning Children
+            { id: 'carbon-inventory', label: 'Inventário de\nCarbono', level: 2, color: 'coppe', x: 78, y: 90, parent: 'planning' },
+            { id: 'subsea', label: 'Subsea', level: 2, color: 'coppe', x: 92, y: 90, parent: 'planning' },
+            
+            // Level 3 - WAG Children
+            { id: 'co2-injection', label: 'Injeção de\nCO2', level: 3, color: 'cyan', x: 4, y: 45, parent: 'wag' },
+            { id: 'h2o-injection', label: 'Injeção de\nH2O', level: 3, color: 'cyan', x: 4, y: 32, parent: 'wag' },
+            
+            // Level 3 - CCS Children
+            { id: 'storage-eval', label: 'Avaliação de\nArmazenamento', level: 3, color: 'green', x: 5, y: 18, parent: 'ccs' },
+            { id: 'geo-reservoirs', label: 'Reservatórios\nGeológicos', level: 3, color: 'green', x: 12, y: 42, parent: 'ccs' },
+            { id: 'depleted-wells', label: 'Poços\nDepletados', level: 3, color: 'green', x: 5, y: 42, parent: 'ccs' },
+            { id: 'salt-caves', label: 'Cavernas\nde Sal', level: 3, color: 'green', x: 18, y: 18, parent: 'ccs' },
+            { id: 'basalt', label: 'Basalto', level: 3, color: 'green', x: 18, y: 42, parent: 'ccs' },
+            
+            // Level 3 - CCUS-Ops Children
+            { id: 'dac', label: 'DAC', level: 3, color: 'green', x: 22, y: 40, parent: 'ccus-ops' },
+            { id: 'industrial-capture', label: 'Captura\nIndustrial', level: 3, color: 'green', x: 30, y: 40, parent: 'ccus-ops' },
+            { id: 'oil-co2', label: 'CO2 do\nPetróleo', level: 3, color: 'green', x: 26, y: 18, parent: 'ccus-ops' },
+            { id: 'fpso-capture', label: 'Captura\nem FPSO', level: 3, color: 'green', x: 34, y: 18, parent: 'ccus-ops' },
+            
+            // Level 3 - CCUS Products Children
+            { id: 'low-carbon-products', label: 'Produtos de\nBaixo Carbono', level: 3, color: 'green', x: 42, y: 18, parent: 'ccus-products' },
+            
+            // Level 3 - Hydrogen Children
+            { id: 'natural-systems', label: 'Sistemas\nNaturais', level: 3, color: 'green', x: 30, y: 32, parent: 'hydrogen' },
+            { id: 'green-blue', label: 'Verde/Azul', level: 3, color: 'green', x: 32, y: 38, parent: 'hydrogen' },
+            { id: 'storage-transport', label: 'Armazenagem', level: 3, color: 'green', x: 42, y: 32, parent: 'hydrogen' },
+            { id: 'mobility', label: 'Mobilidade', level: 3, color: 'green', x: 42, y: 38, parent: 'hydrogen' },
+            
+            // Level 3 - Bioenergy Children
+            { id: 'biofuels', label: 'Biocom-\nbustíveis', level: 3, color: 'green', x: 48, y: 32, parent: 'bioenergy' },
+            { id: 'biorefinery', label: 'Biorefinaria', level: 3, color: 'green', x: 48, y: 38, parent: 'bioenergy' },
+            { id: 'organic-waste', label: 'Resíduos\nOrgânicos', level: 3, color: 'green', x: 55, y: 35, parent: 'bioenergy' },
+            
+            // Level 3 - Metocean Children
+            { id: 'wind', label: 'Eólica', level: 3, color: 'green', x: 58, y: 32, parent: 'metocean' },
+            { id: 'solar', label: 'Solar', level: 3, color: 'green', x: 66, y: 32, parent: 'metocean' },
+            { id: 'ocean', label: 'Oceano', level: 3, color: 'green', x: 58, y: 38, parent: 'metocean' },
+            { id: 'otec', label: 'OTEC', level: 3, color: 'green', x: 66, y: 38, parent: 'metocean' },
+        ];
+
+        const canvas = document.getElementById('canvas');
+        const connectionsEl = document.getElementById('connections');
+        const nodes = {};
+        let draggedNode = null;
+        let offsetX = 0, offsetY = 0;
+
+        function getNodeSize(level) {
+            const width = window.innerWidth;
+            if (width <= 480) {
+                return level === 0 ? 110 : level === 1 ? 70 : level === 2 ? 50 : 40;
+            } else if (width <= 768) {
+                return level === 0 ? 140 : level === 1 ? 90 : level === 2 ? 65 : 50;
+            }
+            return level === 0 ? 200 : level === 1 ? 130 : level === 2 ? 95 : 70;
+        }
+
+        function createNodes() {
+            nodesData.forEach((data, index) => {
+                const node = document.createElement('div');
+                node.className = `node level-${data.level} color-${data.color}`;
+                node.id = data.id;
+                node.dataset.x = data.x;
+                node.dataset.y = data.y;
+
+                const content = document.createElement('div');
+                content.className = 'node-content';
+                content.innerHTML = data.label.replace(/\n/g, '<br>');
+                node.appendChild(content);
+
+                const size = getNodeSize(data.level);
+                const x = (data.x / 100) * canvas.offsetWidth - size / 2;
+                const y = (data.y / 100) * canvas.offsetHeight - size / 2;
+                
+                node.style.left = `${x}px`;
+                node.style.top = `${y}px`;
+                node.style.opacity = '0';
+                node.style.transform = 'scale(0.5)';
+
+                setTimeout(() => {
+                    node.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    node.style.opacity = '1';
+                    node.style.transform = 'scale(1)';
+                }, index * 30);
+
+                node.addEventListener('mousedown', startDrag);
+                node.addEventListener('touchstart', startDrag, { passive: false });
+
+                canvas.appendChild(node);
+                nodes[data.id] = { element: node, data };
+            });
+        }
+
+        function startDrag(e) {
+            e.preventDefault();
+            draggedNode = e.currentTarget;
+            draggedNode.classList.add('dragging');
+            draggedNode.style.animation = 'none';
+
+            const rect = draggedNode.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            offsetX = clientX - rect.left - rect.width / 2;
+            offsetY = clientY - rect.top - rect.height / 2;
+
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchmove', drag, { passive: false });
+            document.addEventListener('touchend', endDrag);
+        }
+
+        function drag(e) {
+            if (!draggedNode) return;
+            e.preventDefault();
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const canvasRect = canvas.getBoundingClientRect();
+            const size = draggedNode.offsetWidth;
+            
+            let x = clientX - canvasRect.left - offsetX - size / 2;
+            let y = clientY - canvasRect.top - offsetY - size / 2;
+
+            x = Math.max(0, Math.min(x, canvasRect.width - size));
+            y = Math.max(0, Math.min(y, canvasRect.height - size));
+
+            draggedNode.style.left = `${x}px`;
+            draggedNode.style.top = `${y}px`;
+
+            requestAnimationFrame(drawConnections);
+        }
+
+        function endDrag() {
+            if (draggedNode) {
+                draggedNode.classList.remove('dragging');
+                if (draggedNode.classList.contains('level-0')) {
+                    draggedNode.style.animation = 'pulse-hero 4s ease-in-out infinite';
+                } else if (draggedNode.classList.contains('level-1')) {
+                    draggedNode.style.animation = 'float 6s ease-in-out infinite';
+                }
+                draggedNode = null;
+            }
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('mouseup', endDrag);
+            document.removeEventListener('touchmove', drag);
+            document.removeEventListener('touchend', endDrag);
+        }
+
+        function getConnectionColor(level, parentColor) {
+            if (level === 1) return 'rgba(249, 168, 37, 0.5)'; // Yellow for level 1 connections
+            if (parentColor === 'green') return 'rgba(46, 125, 50, 0.4)';
+            if (parentColor === 'blue') return 'rgba(21, 101, 192, 0.4)';
+            if (parentColor === 'cyan') return 'rgba(0, 151, 167, 0.4)';
+            if (parentColor === 'coppe') return 'rgba(139, 21, 56, 0.4)';
+            return 'rgba(255, 255, 255, 0.3)';
+        }
+
+        function drawConnections() {
+            connectionsEl.innerHTML = '';
+            
+            nodesData.forEach(data => {
+                if (!data.parent) return;
+                
+                const child = nodes[data.id]?.element;
+                const parent = nodes[data.parent]?.element;
+                
+                if (!child || !parent) return;
+
+                const childRect = child.getBoundingClientRect();
+                const parentRect = parent.getBoundingClientRect();
+                const canvasRect = canvas.getBoundingClientRect();
+
+                const x1 = parentRect.left + parentRect.width / 2 - canvasRect.left;
+                const y1 = parentRect.top + parentRect.height / 2 - canvasRect.top;
+                const x2 = childRect.left + childRect.width / 2 - canvasRect.left;
+                const y2 = childRect.top + childRect.height / 2 - canvasRect.top;
+
+                // Calculate control point for curved line
+                const midX = (x1 + x2) / 2;
+                const midY = (y1 + y2) / 2;
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const curveOffset = dist * 0.15;
+                const controlX = midX - (dy / dist) * curveOffset;
+                const controlY = midY + (dx / dist) * curveOffset;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`);
+                path.setAttribute('stroke', getConnectionColor(data.level, data.color));
+                path.setAttribute('stroke-width', data.level === 3 ? '1.5' : data.level === 2 ? '2' : '3');
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke-linecap', 'round');
+                
+                connectionsEl.appendChild(path);
+            });
+        }
+
+        function handleResize() {
+            Object.values(nodes).forEach(({ element, data }) => {
+                const size = getNodeSize(data.level);
+                const x = (data.x / 100) * canvas.offsetWidth - size / 2;
+                const y = (data.y / 100) * canvas.offsetHeight - size / 2;
+                element.style.left = `${x}px`;
+                element.style.top = `${y}px`;
+            });
+            drawConnections();
+        }
+
+        createNodes();
+        setTimeout(drawConnections, 100);
+        window.addEventListener('resize', handleResize);
+    </script>
+</body>
+</html>

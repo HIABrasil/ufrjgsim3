@@ -1,0 +1,362 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Background colors */
+    --background: 220 20% 7%;
+    --background-secondary: 220 18% 10%;
+    --foreground: 0 0% 98%;
+
+    /* Card surfaces */
+    --card: 220 18% 10%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 220 18% 10%;
+    --popover-foreground: 0 0% 98%;
+
+    /* COPPE Brand Color - Deep Red */
+    --primary: 344 74% 33%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 344 74% 33%;
+
+    /* Secondary */
+    --secondary: 220 18% 15%;
+    --secondary-foreground: 0 0% 90%;
+
+    /* Muted */
+    --muted: 220 18% 18%;
+    --muted-foreground: 220 10% 60%;
+
+    /* Accent colors - Green (eco/renewable) */
+    --accent: 122 39% 34%;
+    --accent-foreground: 0 0% 100%;
+    --accent-glow: 122 39% 34%;
+
+    /* Blue - Technology */
+    --coppe-blue: 210 79% 42%;
+    --coppe-blue-foreground: 0 0% 100%;
+    --coppe-blue-glow: 210 79% 42%;
+
+    /* Cyan - Innovation */
+    --coppe-cyan: 187 100% 33%;
+    --coppe-cyan-foreground: 0 0% 100%;
+    --coppe-cyan-glow: 187 100% 33%;
+
+    /* Yellow - Energy */
+    --coppe-yellow: 43 96% 56%;
+    --coppe-yellow-foreground: 220 20% 10%;
+    --coppe-yellow-glow: 43 96% 56%;
+
+    /* Purple - Digital */
+    --coppe-purple: 282 68% 38%;
+    --coppe-purple-foreground: 0 0% 100%;
+    --coppe-purple-glow: 282 68% 38%;
+
+    /* System */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 18% 20%;
+    --input: 220 18% 20%;
+    --ring: 344 74% 33%;
+
+    --radius: 1rem;
+
+    /* Node sizes */
+    --node-hero: 280px;
+    --node-xl: 140px;
+    --node-lg: 110px;
+    --node-md: 90px;
+    --node-sm: 75px;
+    --node-xs: 65px;
+
+    /* Animations */
+    --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Responsive node sizes */
+  @media (min-width: 1600px) {
+    :root {
+      --node-hero: 340px;
+      --node-xl: 170px;
+      --node-lg: 130px;
+      --node-md: 105px;
+      --node-sm: 88px;
+      --node-xs: 78px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    :root {
+      --node-hero: 220px;
+      --node-xl: 110px;
+      --node-lg: 90px;
+      --node-md: 75px;
+      --node-sm: 65px;
+      --node-xs: 55px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    :root {
+      --node-hero: 180px;
+      --node-xl: 90px;
+      --node-lg: 75px;
+      --node-md: 65px;
+      --node-sm: 55px;
+      --node-xs: 48px;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Lexend', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  /* Node base styles */
+  .node-base {
+    @apply rounded-full flex flex-col items-center justify-center text-center;
+    @apply cursor-grab select-none;
+    background: rgba(22, 27, 34, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 2px solid;
+    /* GPU acceleration for smooth transforms */
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform;
+  }
+
+  .node-base::before {
+    content: '';
+    @apply absolute rounded-full pointer-events-none;
+    inset: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Node color variants */
+  .node-coppe {
+    border-color: hsl(var(--primary));
+    box-shadow: 
+      0 0 30px hsl(var(--primary-glow) / 0.4),
+      0 8px 32px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 hsl(var(--primary) / 0.3);
+  }
+
+  .node-coppe:hover, .node-coppe.active {
+    box-shadow: 
+      0 0 50px hsl(var(--primary-glow) / 0.5),
+      0 0 80px hsl(var(--primary-glow) / 0.3),
+      0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .node-green {
+    border-color: hsl(var(--accent));
+    box-shadow: 
+      0 0 25px hsl(var(--accent-glow) / 0.4),
+      0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .node-green:hover, .node-green.active {
+    box-shadow: 
+      0 0 40px hsl(var(--accent-glow) / 0.5),
+      0 0 60px hsl(var(--accent-glow) / 0.3),
+      0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .node-blue {
+    border-color: hsl(var(--coppe-blue));
+    box-shadow: 
+      0 0 25px hsl(var(--coppe-blue-glow) / 0.4),
+      0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .node-blue:hover, .node-blue.active {
+    box-shadow: 
+      0 0 40px hsl(var(--coppe-blue-glow) / 0.5),
+      0 0 60px hsl(var(--coppe-blue-glow) / 0.3),
+      0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .node-cyan {
+    border-color: hsl(var(--coppe-cyan));
+    box-shadow: 
+      0 0 25px hsl(var(--coppe-cyan-glow) / 0.4),
+      0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .node-cyan:hover, .node-cyan.active {
+    box-shadow: 
+      0 0 40px hsl(var(--coppe-cyan-glow) / 0.5),
+      0 0 60px hsl(var(--coppe-cyan-glow) / 0.3),
+      0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .node-yellow {
+    border-color: hsl(var(--coppe-yellow));
+    box-shadow: 
+      0 0 25px hsl(var(--coppe-yellow-glow) / 0.4),
+      0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .node-yellow:hover, .node-yellow.active {
+    box-shadow: 
+      0 0 40px hsl(var(--coppe-yellow-glow) / 0.5),
+      0 0 60px hsl(var(--coppe-yellow-glow) / 0.3),
+      0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .node-purple {
+    border-color: hsl(var(--coppe-purple));
+    box-shadow: 
+      0 0 25px hsl(var(--coppe-purple-glow) / 0.4),
+      0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .node-purple:hover, .node-purple.active {
+    box-shadow: 
+      0 0 40px hsl(var(--coppe-purple-glow) / 0.5),
+      0 0 60px hsl(var(--coppe-purple-glow) / 0.3),
+      0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Glow effect for nodes */
+  .node-glow {
+    @apply absolute rounded-full pointer-events-none;
+    inset: -30px;
+    filter: blur(25px);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: -1;
+  }
+
+  .node-base:hover .node-glow,
+  .node-base.active .node-glow {
+    opacity: 0.5;
+  }
+
+  /* Connection styles */
+  .connection-path {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 0.5s ease, stroke-width 0.3s ease;
+  }
+
+  .connection-path.visible {
+    opacity: 0.6;
+  }
+
+  .connection-flow {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 8 12;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    animation: flowEnergy 1.5s linear infinite;
+  }
+
+  .connection-flow.visible {
+    opacity: 0.7;
+  }
+
+  @keyframes flowEnergy {
+    0% { stroke-dashoffset: 20; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  /* Glass panel */
+  .glass-panel {
+    background: rgba(22, 27, 34, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    @apply border border-white/10 rounded-full;
+  }
+
+  /* Touch feedback */
+  @media (hover: none) {
+    .node-base:active {
+      transform: scale(0.95);
+    }
+  }
+}
+
+@layer utilities {
+  /* Background gradients */
+  .bg-gradient-coppe {
+    background: 
+      radial-gradient(circle at 20% 30%, hsl(var(--accent-glow) / 0.15), transparent 40%),
+      radial-gradient(circle at 80% 70%, hsl(var(--coppe-blue-glow) / 0.15), transparent 40%),
+      radial-gradient(circle at 50% 20%, hsl(var(--primary-glow) / 0.2), transparent 50%),
+      radial-gradient(circle at 30% 80%, hsl(var(--coppe-purple-glow) / 0.15), transparent 40%);
+    filter: blur(60px);
+  }
+
+  /* Grid overlay */
+  .bg-grid-overlay {
+    background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  /* Vignette effect */
+  .vignette {
+    background: radial-gradient(ellipse 70% 60% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.5) 100%);
+  }
+
+  /* Custom scrollbar */
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .scrollbar-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Focus visible for accessibility */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  /* Hide Lovable badge */
+  a[href*="lovable.dev"], 
+  iframe[src*="lovable.dev"],
+  div[style*="Edit with Lovable"],
+  .lovable-badge {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    z-index: -9999 !important;
+  }
+}
